@@ -116,43 +116,48 @@ cost, is the natural next step and is not implemented.
 
 ## Results
 
-> **Preliminary.** These numbers are from an Apple M2 Pro (6 fast and 4 slow cores,
-> 32 GB of memory). The final ones will come from an AMD Ryzen 9 5950X (16 cores,
-> 32 threads).
+Measured on an AMD Ryzen 9 5950X (16 cores, 32 threads).
 
 **Time to render one image, and how many times faster than the original:**
 
 | Triangles | Original | Threads only | BVH only | BVH + threads |
 |---:|---:|---:|---:|---:|
-| 1,000 | 389 ms | 55 ms (7.1x) | 28 ms (14x) | 4.1 ms (95x) |
-| 100,000 | 34.6 s | 5.0 s (6.9x) | 51 ms (684x) | 7.5 ms (4,614x) |
-| 1,000,000 | 6.0 min | 56.2 s (6.4x) | 64 ms (5,604x) | 8.8 ms (40,927x) |
+| 1,000 | 514 ms | 40 ms (13x) | 33 ms (16x) | 2.5 ms (204x) |
+| 100,000 | 51.3 s | 4.1 s (13x) | 53 ms (977x) | 3.7 ms (13,763x) |
+| 1,000,000 | 9.0 min | 42.7 s (13x) | 68 ms (7,934x) | 4.2 ms (127,482x) |
 
 Conditions: 256x192 pixels, 1 ray per pixel, 1 light with shadows, BVH leaf size 4,
-and 10 threads for the versions with threads. Each time is the median of up to 5
+and 32 threads for the versions with threads. Each time is the median of up to 5
 runs; the original on 1,000,000 triangles ran once. No image had a wrong pixel.
 
-![Render time of the four versions](figures/m2_pro/versions.png)
+![Render time of the four versions](figures/ryzen_5950x/versions.png)
 
 - **The BVH matters most, and more so for bigger scenes.** With 1,000 times more
-  triangles the original takes 925 times as long, but the BVH version only 2.3
+  triangles the original takes 1,052 times as long, but the BVH version only 2.1
   times as long.
-- **Threads help by about the same factor at every size**, 6.4 to 7.1 times here.
-- **Building the BVH is cheap**: 0.12 seconds for 1,000,000 triangles.
+- **Threads help by about the same factor at every size**, about 13 times.
+- **Building the BVH is cheap**: 0.11 seconds for 1,000,000 triangles.
 
 **Number of threads** (1024x768, 1 ray per pixel, BVH with leaf size 4):
 
-![Speedup by number of threads](figures/m2_pro/threads.png)
+![Speedup by number of threads](figures/ryzen_5950x/threads.png)
 
-The speedup is close to ideal up to 4 threads. After that the slow cores join in,
-and more than 10 threads cannot help because only 10 can run at once.
+On the largest scene, 8 threads are 7.5 times faster than 1, and 16 threads, one for
+each core, are 11.7 times faster. With 32 threads every two share a core, so doubling
+the threads again only brings it to 15.3 times.
 
 **Leaf size** (1024x768, 1 ray per pixel, 1 thread):
 
-![Render time by BVH leaf size](figures/m2_pro/leaf_size.png)
+![Render time by BVH leaf size](figures/ryzen_5950x/leaf_size.png)
 
-Leaf sizes 2 to 8 are within a few percent of each other. Smaller leaves mean more
-boxes to test, and bigger ones mean more triangles. The default is 4.
+Leaf sizes 2 and 4 are the fastest, within 2.2% of each other on every scene. The
+default is 4 because it needs about half as many boxes. Smaller leaves mean more
+boxes to test, and bigger ones mean more triangles.
+
+**On a second computer.** An Apple M2 Pro (6 fast and 4 slow cores) gives the same
+picture: on the largest scene the BVH is 5,604 times faster than the original, 10
+threads are 6.4 times faster, and both together are 40,927 times faster. Its
+[results](results/m2_pro) and [charts](figures/m2_pro) are included.
 
 ### Why the BVH helps
 
