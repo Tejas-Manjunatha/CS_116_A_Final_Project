@@ -1,0 +1,9 @@
+[package]
+name = "CS_116_A_Final_Project"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+glam = "0.33.11"
+image = "0.25.10"
+rayon = "1.11"

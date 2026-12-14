@@ -1,0 +1,4 @@
+scene,triangles,max_leaf,width,height,bvh_box_tests_average,bvh_triangle_tests_average,bvh_tests_highest
+1k,1000,4,1024,768,35.900,9.508,126
+100k,100000,4,1024,768,60.663,10.022,345
+1m,1000000,4,1024,768,70.878,11.429,485
